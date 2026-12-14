@@ -1,0 +1,434 @@
+{
+  "A": {
+    "question": "봄에 개봉한 평점 7점 이상 영화",
+    "filter": null,
+    "results": [
+      {
+        "title": "유 캔 씨 에브리씽",
+        "release_date": "2026-10-16",
+        "vote_average": 8.3,
+        "similarity": 0.5027,
+        "metadata": {
+          "release_month": 10,
+          "genre_fantasy": false,
+          "genre_western": false,
+          "genre_romance": false,
+          "genre_war": false,
+          "release_year": 2026,
+          "genre_science_fiction": false,
+          "genre_documentary": true,
+          "genre_thriller": false,
+          "genre_family": false,
+          "genre_mystery": false,
+          "vote_count": 539,
+          "genre_tv_movie": false,
+          "genre_comedy": false,
+          "genre_history": false,
+          "genre_action": false,
+          "tmdb_id": 1765072,
+          "genre_music": false,
+          "vote_average": 8.3,
+          "genre_crime": false,
+          "release_date": "2026-10-16",
+          "genre_adventure": false,
+          "genre_drama": false,
+          "title": "유 캔 씨 에브리씽",
+          "genre_horror": false,
+          "genre_animation": false
+        }
+      },
+      {
+        "title": "하트 오브 비스트",
+        "release_date": "2026-09-23",
+        "vote_average": 7.917,
+        "similarity": 0.4917,
+        "metadata": {
+          "genre_animation": false,
+          "genre_tv_movie": false,
+          "genre_music": false,
+          "genre_family": false,
+          "release_year": 2026,
+          "genre_horror": false,
+          "genre_war": false,
+          "genre_action": false,
+          "genre_western": false,
+          "genre_romance": false,
+          "release_date": "2026-09-23",
+          "vote_count": 1533,
+          "release_month": 9,
+          "genre_history": false,
+          "genre_documentary": false,
+          "genre_adventure": true,
+          "genre_science_fiction": false,
+          "genre_fantasy": false,
+          "genre_drama": false,
+          "tmdb_id": 1263337,
+          "genre_comedy": false,
+          "vote_average": 7.917,
+          "genre_thriller": true,
+          "title": "하트 오브 비스트",
+          "genre_mystery": false,
+          "genre_crime": false
+        }
+      },
+      {
+        "title": "씬",
+        "release_date": "2026-11-05",
+        "vote_average": 7.6,
+        "similarity": 0.4858,
+        "metadata": {
+          "genre_drama": false,
+          "genre_crime": false,
+          "genre_fantasy": false,
+          "genre_history": false,
+          "genre_mystery": false,
+          "genre_war": false,
+          "title": "씬",
+          "genre_action": false,
+          "genre_documentary": false,
+          "release_month": 11,
+          "vote_count": 43,
+          "genre_western": false,
+          "genre_horror": false,
+          "release_year": 2026,
+          "genre_tv_movie": false,
+          "tmdb_id": 1402181,
+          "genre_music": false,
+          "genre_family": false,
+          "genre_adventure": false,
+          "genre_science_fiction": false,
+          "genre_comedy": true,
+          "genre_thriller": true,
+          "release_date": "2026-11-05",
+          "genre_romance": false,
+          "genre_animation": false,
+          "vote_average": 7.6
+        }
+      }
+    ]
+  },
+  "B": {
+    "question": "봄에 개봉한 평점 7점 이상 영화",
+    "filter": {
+      "vote_average": {
+        "$gte": 7
+      }
+    },
+    "results": [
+      {
+        "title": "유 캔 씨 에브리씽",
+        "release_date": "2026-10-16",
+        "vote_average": 8.3,
+        "similarity": 0.5033,
+        "metadata": {
+          "genre_tv_movie": false,
+          "release_month": 10,
+          "genre_war": false,
+          "genre_western": false,
+          "tmdb_id": 1765072,
+          "genre_comedy": false,
+          "genre_drama": false,
+          "genre_science_fiction": false,
+          "vote_count": 539,
+          "genre_history": false,
+          "genre_adventure": false,
+          "genre_action": false,
+          "release_year": 2026,
+          "genre_music": false,
+          "release_date": "2026-10-16",
+          "genre_romance": false,
+          "genre_documentary": true,
+          "genre_mystery": false,
+          "vote_average": 8.3,
+          "genre_family": false,
+          "genre_horror": false,
+          "genre_crime": false,
+          "title": "유 캔 씨 에브리씽",
+          "genre_fantasy": false,
+          "genre_thriller": false,
+          "genre_animation": false
+        }
+      },
+      {
+        "title": "하트 오브 비스트",
+        "release_date": "2026-09-23",
+        "vote_average": 7.917,
+        "similarity": 0.4916,
+        "metadata": {
+          "genre_family": false,
+          "genre_music": false,
+          "vote_average": 7.917,
+          "genre_history": false,
+          "tmdb_id": 1263337,
+          "genre_comedy": false,
+          "genre_thriller": true,
+          "genre_horror": false,
+          "genre_adventure": true,
+          "release_year": 2026,
+          "genre_crime": false,
+          "vote_count": 1533,
+          "genre_documentary": false,
+          "genre_action": false,
+          "release_month": 9,
+          "title": "하트 오브 비스트",
+          "genre_animation": false,
+          "genre_fantasy": false,
+          "genre_tv_movie": false,
+          "release_date": "2026-09-23",
+          "genre_romance": false,
+          "genre_science_fiction": false,
+          "genre_drama": false,
+          "genre_western": false,
+          "genre_war": false,
+          "genre_mystery": false
+        }
+      },
+      {
+        "title": "씬",
+        "release_date": "2026-11-05",
+        "vote_average": 7.6,
+        "similarity": 0.4858,
+        "metadata": {
+          "title": "씬",
+          "genre_fantasy": false,
+          "genre_comedy": true,
+          "genre_horror": false,
+          "release_date": "2026-11-05",
+          "genre_romance": false,
+          "release_month": 11,
+          "genre_thriller": true,
+          "vote_count": 43,
+          "genre_western": false,
+          "vote_average": 7.6,
+          "release_year": 2026,
+          "genre_tv_movie": false,
+          "genre_drama": false,
+          "tmdb_id": 1402181,
+          "genre_adventure": false,
+          "genre_war": false,
+          "genre_family": false,
+          "genre_science_fiction": false,
+          "genre_documentary": false,
+          "genre_action": false,
+          "genre_history": false,
+          "genre_mystery": false,
+          "genre_crime": false,
+          "genre_music": false,
+          "genre_animation": false
+        }
+      }
+    ]
+  },
+  "C_and": {
+    "question": "봄에 개봉한 평점 7점 이상 영화",
+    "filter": {
+      "$and": [
+        {
+          "release_month": {
+            "$in": [
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "vote_average": {
+            "$gte": 7
+          }
+        }
+      ]
+    },
+    "results": [
+      {
+        "title": "프로젝트 헤일메리",
+        "release_date": "2026-03-15",
+        "vote_average": 8.601,
+        "similarity": 0.461,
+        "metadata": {
+          "title": "프로젝트 헤일메리",
+          "release_month": 3,
+          "genre_animation": false,
+          "genre_comedy": true,
+          "genre_documentary": false,
+          "genre_crime": false,
+          "genre_tv_movie": false,
+          "genre_horror": false,
+          "genre_history": false,
+          "release_year": 2026,
+          "genre_western": false,
+          "genre_war": false,
+          "genre_music": false,
+          "genre_action": false,
+          "release_date": "2026-03-15",
+          "genre_thriller": false,
+          "genre_mystery": false,
+          "tmdb_id": 687163,
+          "vote_count": 9278,
+          "vote_average": 8.601,
+          "genre_adventure": true,
+          "genre_drama": false,
+          "genre_family": false,
+          "genre_fantasy": false,
+          "genre_science_fiction": true,
+          "genre_romance": false
+        }
+      },
+      {
+        "title": "옵세션",
+        "release_date": "2026-05-13",
+        "vote_average": 8.143,
+        "similarity": 0.4568,
+        "metadata": {
+          "vote_count": 6992,
+          "genre_fantasy": false,
+          "genre_comedy": false,
+          "genre_family": false,
+          "genre_thriller": true,
+          "genre_history": false,
+          "genre_animation": false,
+          "genre_science_fiction": false,
+          "genre_western": false,
+          "genre_music": false,
+          "release_year": 2026,
+          "genre_horror": true,
+          "genre_tv_movie": false,
+          "vote_average": 8.143,
+          "genre_documentary": false,
+          "genre_action": false,
+          "release_month": 5,
+          "genre_crime": false,
+          "genre_romance": false,
+          "release_date": "2026-05-13",
+          "genre_drama": false,
+          "genre_war": false,
+          "tmdb_id": 1339713,
+          "title": "옵세션",
+          "genre_adventure": false,
+          "genre_mystery": false
+        }
+      }
+    ]
+  },
+  "C_or": {
+    "question": "판타지 또는 애니메이션 영화",
+    "filter": {
+      "$or": [
+        {
+          "genre_fantasy": {
+            "$eq": true
+          }
+        },
+        {
+          "genre_animation": {
+            "$eq": true
+          }
+        }
+      ]
+    },
+    "results": [
+      {
+        "title": "와일드우드",
+        "release_date": "2026-10-22",
+        "vote_average": 8.296,
+        "similarity": 0.5888,
+        "metadata": {
+          "genre_thriller": false,
+          "genre_western": false,
+          "genre_mystery": false,
+          "release_date": "2026-10-22",
+          "tmdb_id": 791523,
+          "genre_horror": false,
+          "genre_drama": false,
+          "genre_fantasy": true,
+          "title": "와일드우드",
+          "genre_history": false,
+          "release_month": 10,
+          "genre_animation": true,
+          "genre_family": false,
+          "genre_romance": false,
+          "release_year": 2026,
+          "genre_crime": false,
+          "genre_comedy": false,
+          "genre_documentary": false,
+          "genre_adventure": true,
+          "genre_tv_movie": false,
+          "genre_war": false,
+          "vote_count": 455,
+          "genre_science_fiction": false,
+          "genre_action": false,
+          "genre_music": false,
+          "vote_average": 8.296
+        }
+      },
+      {
+        "title": "헥스: 마녀왕국",
+        "release_date": "2026-11-25",
+        "vote_average": 6.428,
+        "similarity": 0.5704,
+        "metadata": {
+          "tmdb_id": 1538497,
+          "genre_drama": false,
+          "genre_science_fiction": false,
+          "genre_tv_movie": false,
+          "genre_western": false,
+          "genre_war": false,
+          "genre_action": false,
+          "genre_animation": true,
+          "genre_mystery": false,
+          "genre_family": true,
+          "genre_crime": false,
+          "genre_adventure": true,
+          "title": "헥스: 마녀왕국",
+          "genre_horror": false,
+          "release_month": 11,
+          "genre_thriller": false,
+          "genre_music": false,
+          "vote_average": 6.428,
+          "genre_history": false,
+          "release_date": "2026-11-25",
+          "vote_count": 118,
+          "genre_romance": false,
+          "release_year": 2026,
+          "genre_documentary": false,
+          "genre_comedy": true,
+          "genre_fantasy": true
+        }
+      },
+      {
+        "title": "오디세이",
+        "release_date": "2026-07-15",
+        "vote_average": 8.046,
+        "similarity": 0.5615,
+        "metadata": {
+          "title": "오디세이",
+          "genre_drama": false,
+          "genre_horror": false,
+          "genre_romance": false,
+          "genre_mystery": false,
+          "genre_tv_movie": false,
+          "genre_comedy": false,
+          "genre_war": false,
+          "genre_music": false,
+          "genre_animation": false,
+          "genre_action": true,
+          "genre_fantasy": true,
+          "genre_documentary": false,
+          "release_month": 7,
+          "release_date": "2026-07-15",
+          "genre_family": false,
+          "genre_history": false,
+          "genre_western": false,
+          "genre_adventure": true,
+          "vote_count": 6049,
+          "genre_thriller": false,
+          "tmdb_id": 1368337,
+          "genre_crime": false,
+          "genre_science_fiction": false,
+          "release_year": 2026,
+          "vote_average": 8.046
+        }
+      }
+    ]
+  }
+}
