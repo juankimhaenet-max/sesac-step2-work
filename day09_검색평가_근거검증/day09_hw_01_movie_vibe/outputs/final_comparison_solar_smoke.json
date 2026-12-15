@@ -1,0 +1,190 @@
+{
+  "judge": "solar-pro-4",
+  "sample_count": 1,
+  "provisional_setting": "하이브리드만",
+  "baseline_path": "outputs\\baseline_solar_smoke.json",
+  "selected_input_path": "outputs\\search_settings_jev_smoke.json",
+  "baseline": {
+    "id": "candidate-001",
+    "question_type": "기본 정보",
+    "input": "배드 데이 영화의 상영 시간은 몇 분인가요?",
+    "expected_output": "배드 데이의 상영 시간은 103분입니다.",
+    "actual_output": "배드 데이의 상영 시간은 103분입니다[1].",
+    "source_movies": [
+      {
+        "id": 1515392,
+        "title": "배드 데이"
+      }
+    ],
+    "retrieved_movies": [
+      {
+        "number": 1,
+        "page_content": "제목: 배드 데이 (Bad Day)\n장르: 코미디\n감독: Jake Szymanski\n출연: 카메론 디아즈 (Cameron Diaz), 렌지 펠리즈 (Rhenzy Feliz), 다니엘 브룩스 (Danielle Brooks), Jessica Belkin, 에드 오닐 (Ed O'Neill)\n줄거리: 인생 최악의 파란만장한 하루를 보내게 된 싱글맘 조이가 딸과 한 작은 약속을 지키려고 안간힘을 쓴다. 카메론 디아즈 주연의 코미디 영화.",
+        "metadata": {
+          "poster_path": "/3fyvYNmYKlMBscYnmlMJ5BaXyAQ.jpg",
+          "vote_average": 6.194,
+          "vote_count": 108,
+          "release_date": "2026-12-11",
+          "title": "배드 데이",
+          "id": 1515392,
+          "original_language": "en",
+          "runtime": 103
+        }
+      },
+      {
+        "number": 2,
+        "page_content": "제목: 어벤져스: 둠스데이 (Avengers: Doomsday)\n장르: SF, 액션, 모험\n감독: 조 루소 (Joe Russo), 안소니 루소 (Anthony Russo)\n출연: 로버트 다우니 주니어 (Robert Downey Jr.), 크리스 에반스 (Chris Evans), 크리스 헴스워스 (Chris Hemsworth), 페드로 파스칼 (Pedro Pascal), 폴 러드 (Paul Rudd)\n줄거리: 천재 과학자 빅터에서 세상을 위협하는 절대적 존재로 거듭난 닥터 둠. 신의 경지에 오른 그의 등장과 함께 둠의 시대가 열리고 전 세계는 사상 초유의 위기에 직면한다. 닥터 둠에 맞서기 위해 서로 다른 세계의 히어로들이 새로운 어벤져스로 다시 뭉치고 마침내 모두의 운명을 건 피할 수 없는 전쟁의 서막이 오르는데…",
+        "metadata": {
+          "vote_count": 35,
+          "vote_average": 7.886,
+          "runtime": 150,
+          "original_language": "en",
+          "release_date": "2026-12-15",
+          "poster_path": "/mD8CgHNL2T3jRyUJcHnRqUCrW1l.jpg",
+          "id": 1003596,
+          "title": "어벤져스: 둠스데이"
+        }
+      },
+      {
+        "number": 3,
+        "page_content": "제목: 디스클로저 데이 (Disclosure Day)\n장르: SF, 스릴러\n감독: 스티븐 스필버그 (Steven Spielberg)\n출연: 에밀리 블런트 (Emily Blunt), 조쉬 오코너 (Josh O'Connor), 콜린 퍼스 (Colin Firth), 이브 휴슨 (Eve Hewson), 콜먼 도밍고 (Colman Domingo)\n줄거리: 캔자스시티의 기상 캐스터 마거릿은 평소처럼 생방송에 나섰다가 자신도 모르는 언어를 말하며 온 세상의 시선을 받는다. 그 무렵 사이버 보안 전문가 대니얼은 외계 생명체의 존재를 입증할 자료를 빼내고, 고용주였던 비밀스러운 기업의 추적을 받고 있다. 누구도 이해하지 못한 마거릿의 말을 알아들은 그는 방송 속 이상 현상이 자신이 공개하려는 진실과 이어져 있음을 깨닫는다. 갑작스러운 변화로 일상을 잃은 마거릿과 증거를 지키려는 대니얼은 은폐 세력의 감시를 피해 서로에게 다가간다. 인류의 오랜 믿음을 뒤흔들 사실이 모습을 드러낼수록, 그것을 통제하려는 자들의 압박도 거세진다. 두 사람은 자신들에게 벌어진 일을 알아내기 위해, 모두가 볼 수 있어야 할 진실을 세상 앞에 꺼내려 한다.",
+        "metadata": {
+          "title": "디스클로저 데이",
+          "vote_count": 4191,
+          "poster_path": "/kknco2LLB05HfkPDRq6FlFqAdRk.jpg",
+          "runtime": 146,
+          "release_date": "2026-06-10",
+          "original_language": "en",
+          "id": 1275779,
+          "vote_average": 7.389
+        }
+      }
+    ],
+    "is_out_of_scope": false,
+    "metrics": {
+      "Faithfulness": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because there are no contradictions, indicating the actual output is fully faithful to the retrieval context."
+      },
+      "Answer Relevancy": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the output directly and accurately answers the question about the movie's runtime without any irrelevant statements, fully addressing the user's input."
+      },
+      "Answer Correctness": {
+        "score": 1.0,
+        "reason": "실제 출력과 예상 출력은 모두 배드 데이의 상영 시간을 103분으로 동일하게 제시하고 있어 사실적 내용이 일치합니다. 실제 출력에 포함된 인용 표시 [1]은 평가 지침에 따라 무시되므로 감점 사유가 되지 않습니다. 요청된 정보가 정확히 포함되어 있으며 모순이나 누락된 사실이 없으므로 높은 점수를 부여합니다."
+      },
+      "Context Precision": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the relevant node (first node) is ranked highest, directly providing the runtime information for '배드 데이', while the irrelevant nodes (second and third nodes) are correctly placed lower as they discuss unrelated movies like '어벤져스: 둠스데이' and '디스클로저 데이'."
+      },
+      "Context Recall": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the expected output's sentence about the runtime being 103 minutes is fully supported by the metadata in node 1 of the retrieval context, which explicitly lists the runtime as 103."
+      },
+      "Context Relevancy": {
+        "score": 0.1111111111111111,
+        "reason": "The score is 0.11 because the retrieval context primarily contains irrelevant information about '어벤져스: 둠스데이' and '디스클로저 데이', as noted in the irrelevancy reasons ('제목: 어벤져스: 둠스데이 (Avengers: Doomsday)' when it has nothing to do with 배드 데이 영화, 'The context is about the movie 'Disclosure Day' (디스클로저 데이), not 'Bad Day' (배드 데이) as asked in the input'). Although there is a relevant statement ('배드 데이 (Bad Day) 영화의 상영 시간은 103분입니다.'), the overwhelming majority of the context is mismatched, resulting in a low relevancy score."
+      }
+    }
+  },
+  "selected": {
+    "id": "candidate-001",
+    "question_type": "기본 정보",
+    "input": "배드 데이 영화의 상영 시간은 몇 분인가요?",
+    "expected_output": "배드 데이의 상영 시간은 103분입니다.",
+    "actual_output": "배드 데이의 상영 시간은 103분입니다[1].",
+    "source_movies": [
+      {
+        "id": 1515392,
+        "title": "배드 데이"
+      }
+    ],
+    "retrieved_movies": [
+      {
+        "number": 1,
+        "page_content": "제목: 배드 데이 (Bad Day)\n장르: 코미디\n감독: Jake Szymanski\n출연: 카메론 디아즈 (Cameron Diaz), 렌지 펠리즈 (Rhenzy Feliz), 다니엘 브룩스 (Danielle Brooks), Jessica Belkin, 에드 오닐 (Ed O'Neill)\n줄거리: 인생 최악의 파란만장한 하루를 보내게 된 싱글맘 조이가 딸과 한 작은 약속을 지키려고 안간힘을 쓴다. 카메론 디아즈 주연의 코미디 영화.",
+        "metadata": {
+          "vote_count": 108,
+          "vote_average": 6.194,
+          "release_date": "2026-12-11",
+          "runtime": 103,
+          "title": "배드 데이",
+          "original_language": "en",
+          "poster_path": "/3fyvYNmYKlMBscYnmlMJ5BaXyAQ.jpg",
+          "id": 1515392
+        }
+      },
+      {
+        "number": 2,
+        "page_content": "제목: 디스클로저 데이 (Disclosure Day)\n장르: SF, 스릴러\n감독: 스티븐 스필버그 (Steven Spielberg)\n출연: 에밀리 블런트 (Emily Blunt), 조쉬 오코너 (Josh O'Connor), 콜린 퍼스 (Colin Firth), 이브 휴슨 (Eve Hewson), 콜먼 도밍고 (Colman Domingo)\n줄거리: 캔자스시티의 기상 캐스터 마거릿은 평소처럼 생방송에 나섰다가 자신도 모르는 언어를 말하며 온 세상의 시선을 받는다. 그 무렵 사이버 보안 전문가 대니얼은 외계 생명체의 존재를 입증할 자료를 빼내고, 고용주였던 비밀스러운 기업의 추적을 받고 있다. 누구도 이해하지 못한 마거릿의 말을 알아들은 그는 방송 속 이상 현상이 자신이 공개하려는 진실과 이어져 있음을 깨닫는다. 갑작스러운 변화로 일상을 잃은 마거릿과 증거를 지키려는 대니얼은 은폐 세력의 감시를 피해 서로에게 다가간다. 인류의 오랜 믿음을 뒤흔들 사실이 모습을 드러낼수록, 그것을 통제하려는 자들의 압박도 거세진다. 두 사람은 자신들에게 벌어진 일을 알아내기 위해, 모두가 볼 수 있어야 할 진실을 세상 앞에 꺼내려 한다.",
+        "metadata": {
+          "vote_count": 4191,
+          "original_language": "en",
+          "runtime": 146,
+          "id": 1275779,
+          "vote_average": 7.389,
+          "title": "디스클로저 데이",
+          "release_date": "2026-06-10",
+          "poster_path": "/kknco2LLB05HfkPDRq6FlFqAdRk.jpg"
+        }
+      },
+      {
+        "number": 3,
+        "page_content": "제목: 스파이더맨: 브랜드 뉴 데이 (Spider-Man: Brand New Day)\n장르: SF, 액션, 모험\n감독: 데스틴 대니얼 크레턴 (Destin Daniel Cretton)\n출연: 톰 홀랜드 (Tom Holland), 세이디 싱크 (Sadie Sink), 트라멜 틸만 (Tramell Tillman), 젠데이아 (Zendaya), 제이콥 배털런 (Jacob Batalon)\n줄거리: 4년 전 소중한 사람들을 지키기 위해 모두의 기억에서 사라진 피터 파커. 친절한 이웃 스파이더맨으로서 뉴욕을 지키며 고독한 삶을 살아가던 피터는 어느 날, 예상치 못한 DNA 변이로 인해 통제 불가능한 힘에 사로잡히고 그의 진짜 정체를 알고 있는 적까지 마주하게 된다. 타인의 의식을 조종하는 정체불명의 존재로 인해 모두가 피터를 노리는 적이 될 수 있는 혼란 속에서 피터는 다시 위협에 빠진 MJ와 모두를 지키기 위해 스파이더맨으로 그들 앞에 서게 되는데...",
+        "metadata": {
+          "vote_count": 7574,
+          "id": 969681,
+          "runtime": 145,
+          "poster_path": "/mt6uZzy7DAsncHlGGzMsyNgLR6v.jpg",
+          "title": "스파이더맨: 브랜드 뉴 데이",
+          "original_language": "en",
+          "vote_average": 8.4,
+          "release_date": "2026-07-29"
+        }
+      }
+    ],
+    "filter": {
+      "conditions": [],
+      "matched_ids": [],
+      "applied": false,
+      "fallback_reason": "적용할 조건 없음"
+    },
+    "is_out_of_scope": false,
+    "refusal_success": null,
+    "metrics": {
+      "Faithfulness": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context, indicating perfect faithfulness."
+      },
+      "Answer Relevancy": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the output directly and accurately answers the question about the movie's runtime without any irrelevant statements, making it fully relevant to the input."
+      },
+      "Answer Correctness": {
+        "score": 1.0,
+        "reason": "The actual output matches the expected answer in factual content, correctly stating the runtime as 103 minutes. The only difference is the presence of a citation marker [1] in the actual output, which is explicitly ignored per evaluation step 3. There are no missing facts, contradictions, or unsupported additions."
+      },
+      "Context Precision": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the first node in the retrieval contexts directly provides the runtime of 103 minutes for 'Bad Day', perfectly answering the query, while the second and third nodes are irrelevant as they discuss 'Disclosure Day' and 'Spider-Man: Brand New Day' respectively. The relevant node is ranked higher than the irrelevant nodes, achieving perfect contextual precision."
+      },
+      "Context Recall": {
+        "score": 1.0,
+        "reason": "The score is 1.00 because the 1st node in retrieval context explicitly provides the runtime of 103 minutes, which directly supports the sentence in the expected output."
+      },
+      "Context Relevancy": {
+        "score": 0.5,
+        "reason": "The score is 0.50 because the retrieval context primarily provides information for '스파이더맨: 브랜드 뉴 데이' (runtime: 145), which is irrelevant to the input asking about '배드 데이 영화', as noted in the irrelevancy reasons. However, it partially helps by including the statement '배드 데이 (Bad Day) 영화의 상영 시간은 103분입니다.', which directly answers the question, though the presence of conflicting movie data limits the overall relevancy."
+      }
+    }
+  },
+  "delta": {
+    "Faithfulness": 0.0,
+    "Answer Relevancy": 0.0,
+    "Answer Correctness": 0.0,
+    "Context Precision": 0.0,
+    "Context Recall": 0.0,
+    "Context Relevancy": 0.3888888888888889
+  }
+}

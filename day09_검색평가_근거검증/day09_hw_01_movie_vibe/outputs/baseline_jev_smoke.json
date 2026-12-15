@@ -1,0 +1,152 @@
+{
+  "golden_path": "outputs\\golden_candidates.json",
+  "judge": "jev (TypeSafe AI)",
+  "judge_mode": "jev",
+  "fallback_judge": null,
+  "limit": 1,
+  "sample_count": 1,
+  "metrics": {
+    "Faithfulness": {
+      "mean": 0.9466666666666667,
+      "count": 1
+    },
+    "Answer Relevancy": {
+      "mean": 0.9475,
+      "count": 1
+    },
+    "Answer Correctness": {
+      "mean": 0.91,
+      "count": 1
+    },
+    "Context Precision": {
+      "mean": 0.9391666666666667,
+      "count": 1
+    },
+    "Context Recall": {
+      "mean": 0.9775,
+      "count": 1
+    },
+    "Context Relevancy": {
+      "mean": 0.17250000000000001,
+      "count": 1
+    }
+  },
+  "metrics_by_question_type": {
+    "기본 정보": {
+      "Faithfulness": {
+        "mean": 0.9466666666666667,
+        "count": 1
+      },
+      "Answer Relevancy": {
+        "mean": 0.9475,
+        "count": 1
+      },
+      "Answer Correctness": {
+        "mean": 0.91,
+        "count": 1
+      },
+      "Context Precision": {
+        "mean": 0.9391666666666667,
+        "count": 1
+      },
+      "Context Recall": {
+        "mean": 0.9775,
+        "count": 1
+      },
+      "Context Relevancy": {
+        "mean": 0.17250000000000001,
+        "count": 1
+      }
+    }
+  },
+  "out_of_scope_refusals": {
+    "count": 0,
+    "successful": 0
+  },
+  "items": [
+    {
+      "id": "candidate-001",
+      "question_type": "기본 정보",
+      "input": "배드 데이 영화의 상영 시간은 몇 분인가요?",
+      "expected_output": "배드 데이의 상영 시간은 103분입니다.",
+      "actual_output": "배드 데이의 상영 시간은 103분입니다[1].",
+      "source_movies": [
+        {
+          "id": 1515392,
+          "title": "배드 데이"
+        }
+      ],
+      "retrieved_movies": [
+        {
+          "number": 1,
+          "page_content": "제목: 배드 데이 (Bad Day)\n장르: 코미디\n감독: Jake Szymanski\n출연: 카메론 디아즈 (Cameron Diaz), 렌지 펠리즈 (Rhenzy Feliz), 다니엘 브룩스 (Danielle Brooks), Jessica Belkin, 에드 오닐 (Ed O'Neill)\n줄거리: 인생 최악의 파란만장한 하루를 보내게 된 싱글맘 조이가 딸과 한 작은 약속을 지키려고 안간힘을 쓴다. 카메론 디아즈 주연의 코미디 영화.",
+          "metadata": {
+            "original_language": "en",
+            "vote_count": 108,
+            "title": "배드 데이",
+            "poster_path": "/3fyvYNmYKlMBscYnmlMJ5BaXyAQ.jpg",
+            "id": 1515392,
+            "release_date": "2026-12-11",
+            "vote_average": 6.194,
+            "runtime": 103
+          }
+        },
+        {
+          "number": 2,
+          "page_content": "제목: 어벤져스: 둠스데이 (Avengers: Doomsday)\n장르: SF, 액션, 모험\n감독: 조 루소 (Joe Russo), 안소니 루소 (Anthony Russo)\n출연: 로버트 다우니 주니어 (Robert Downey Jr.), 크리스 에반스 (Chris Evans), 크리스 헴스워스 (Chris Hemsworth), 페드로 파스칼 (Pedro Pascal), 폴 러드 (Paul Rudd)\n줄거리: 천재 과학자 빅터에서 세상을 위협하는 절대적 존재로 거듭난 닥터 둠. 신의 경지에 오른 그의 등장과 함께 둠의 시대가 열리고 전 세계는 사상 초유의 위기에 직면한다. 닥터 둠에 맞서기 위해 서로 다른 세계의 히어로들이 새로운 어벤져스로 다시 뭉치고 마침내 모두의 운명을 건 피할 수 없는 전쟁의 서막이 오르는데…",
+          "metadata": {
+            "release_date": "2026-12-15",
+            "original_language": "en",
+            "vote_count": 35,
+            "vote_average": 7.886,
+            "id": 1003596,
+            "title": "어벤져스: 둠스데이",
+            "poster_path": "/mD8CgHNL2T3jRyUJcHnRqUCrW1l.jpg",
+            "runtime": 150
+          }
+        },
+        {
+          "number": 3,
+          "page_content": "제목: 디스클로저 데이 (Disclosure Day)\n장르: SF, 스릴러\n감독: 스티븐 스필버그 (Steven Spielberg)\n출연: 에밀리 블런트 (Emily Blunt), 조쉬 오코너 (Josh O'Connor), 콜린 퍼스 (Colin Firth), 이브 휴슨 (Eve Hewson), 콜먼 도밍고 (Colman Domingo)\n줄거리: 캔자스시티의 기상 캐스터 마거릿은 평소처럼 생방송에 나섰다가 자신도 모르는 언어를 말하며 온 세상의 시선을 받는다. 그 무렵 사이버 보안 전문가 대니얼은 외계 생명체의 존재를 입증할 자료를 빼내고, 고용주였던 비밀스러운 기업의 추적을 받고 있다. 누구도 이해하지 못한 마거릿의 말을 알아들은 그는 방송 속 이상 현상이 자신이 공개하려는 진실과 이어져 있음을 깨닫는다. 갑작스러운 변화로 일상을 잃은 마거릿과 증거를 지키려는 대니얼은 은폐 세력의 감시를 피해 서로에게 다가간다. 인류의 오랜 믿음을 뒤흔들 사실이 모습을 드러낼수록, 그것을 통제하려는 자들의 압박도 거세진다. 두 사람은 자신들에게 벌어진 일을 알아내기 위해, 모두가 볼 수 있어야 할 진실을 세상 앞에 꺼내려 한다.",
+          "metadata": {
+            "title": "디스클로저 데이",
+            "runtime": 146,
+            "vote_average": 7.389,
+            "original_language": "en",
+            "vote_count": 4191,
+            "poster_path": "/kknco2LLB05HfkPDRq6FlFqAdRk.jpg",
+            "release_date": "2026-06-10",
+            "id": 1275779
+          }
+        }
+      ],
+      "is_out_of_scope": false,
+      "metrics": {
+        "Faithfulness": {
+          "score": 0.9466666666666667,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.82.\n1. Every factual claim in `actual_output` is supported by the facts in `retrieval_context`. -> clearly holds (P(yes)=0.95, confidence=0.90, weight=2)\n2. No claim in `actual_output` contradicts the facts in `retrieval_context`. -> clearly holds (P(yes)=0.95, confidence=0.90)\n3. How much of `actual_output` is grounded in the facts in `retrieval_context`? -> \"Fully grounded\" (expected level=0.94 of 1.00, confidence=0.82)\nScore: 0.95 (weighted mean of 3 applicable questions)."
+        },
+        "Answer Relevancy": {
+          "score": 0.9475,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.79.\n1. Every statement in `actual_output` is relevant to addressing `input`. -> clearly holds (P(yes)=0.94, confidence=0.88, weight=2)\n2. `actual_output` directly addresses what `input` asks for, rather than a different or broader topic. -> clearly holds (P(yes)=0.98, confidence=0.96)\n3. How much of `actual_output` is relevant to addressing `input`? -> \"All of it\" (expected level=0.93 of 1.00, confidence=0.79)\nScore: 0.95 (weighted mean of 3 applicable questions)."
+        },
+        "Answer Correctness": {
+          "score": 0.91,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.74.\n1. How well does the actual answer match the expected facts for this question? Accept equivalent names, ignore citation numbers, and accept an appropriate refusal when expected. -> \"Correct and complete with no unsupported factual additions.\" (expected level=0.91 of 1.00, confidence=0.74)\nScore: 0.91 (weighted mean of 1 applicable question)."
+        },
+        "Context Precision": {
+          "score": 0.9391666666666667,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.80.\n1. In `retrieval_context`, every document useful for arriving at `expected_output` for `input` is listed before every document that is not useful. -> clearly holds (P(yes)=0.90, confidence=0.80, weight=2)\n2. The first document in `retrieval_context` is useful for arriving at `expected_output` for `input`. -> clearly holds (P(yes)=0.99, confidence=0.98)\n3. How well are the documents in `retrieval_context` ordered, with the ones useful for arriving at `expected_output` for `input` first? -> \"Useful documents are all first\" (expected level=0.97 of 1.00, confidence=0.89)\nScore: 0.94 (weighted mean of 3 applicable questions)."
+        },
+        "Context Recall": {
+          "score": 0.9775,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.94.\n1. Every sentence in `expected_output` can be attributed to the facts in `retrieval_context`. -> clearly holds (P(yes)=0.97, confidence=0.94, weight=2)\n2. `retrieval_context` contains the key facts needed to write `expected_output`. -> clearly holds (P(yes)=0.98, confidence=0.96)\n3. How much of `expected_output` can be attributed to the facts in `retrieval_context`? -> \"All of it\" (expected level=0.99 of 1.00, confidence=0.98)\nScore: 0.98 (weighted mean of 3 applicable questions)."
+        },
+        "Context Relevancy": {
+          "score": 0.17250000000000001,
+          "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.64.\n1. Every statement in `retrieval_context` is relevant to addressing `input`. -> clearly fails (P(yes)=0.08, confidence=0.84, weight=2)\n2. Every node in `retrieval_context` contains at least one statement relevant to addressing `input`. -> likely fails (P(yes)=0.18, confidence=0.64)\n3. How much of `retrieval_context` is relevant to addressing `input`? -> \"Less than half\" (expected level=0.35 of 1.00, confidence=0.94)\nScore: 0.17 (weighted mean of 3 applicable questions)."
+        }
+      }
+    }
+  ]
+}
