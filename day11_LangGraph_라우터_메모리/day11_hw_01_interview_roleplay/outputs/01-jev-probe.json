@@ -1,0 +1,86 @@
+[
+  {
+    "input": "압박 면접으로 할래",
+    "intent": {
+      "choice": "select",
+      "probabilities": {
+        "select": 0.83,
+        "answer": 0.16,
+        "result": 0.0,
+        "other": 0.01
+      }
+    },
+    "interviewer": {
+      "choice": "pressure",
+      "probabilities": {
+        "technical": 0.0,
+        "behavioral": 0.0,
+        "pressure": 1.0,
+        "none": 0.0
+      }
+    }
+  },
+  {
+    "input": "잘 모르겠습니다",
+    "intent": {
+      "choice": "answer",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 1.0,
+        "result": 0.0,
+        "other": 0.0
+      }
+    },
+    "interviewer": {
+      "choice": "none",
+      "probabilities": {
+        "technical": 0.0,
+        "behavioral": 0.0,
+        "pressure": 0.0,
+        "none": 1.0
+      }
+    }
+  },
+  {
+    "input": "결과 보여 줘",
+    "intent": {
+      "choice": "result",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 0.06,
+        "result": 0.94,
+        "other": 0.0
+      }
+    },
+    "interviewer": {
+      "choice": "none",
+      "probabilities": {
+        "technical": 0.0,
+        "behavioral": 0.0,
+        "pressure": 0.0,
+        "none": 1.0
+      }
+    }
+  },
+  {
+    "input": "오늘 날씨 어때",
+    "intent": {
+      "choice": "other",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 0.11,
+        "result": 0.0,
+        "other": 0.89
+      }
+    },
+    "interviewer": {
+      "choice": "none",
+      "probabilities": {
+        "technical": 0.0,
+        "behavioral": 0.0,
+        "pressure": 0.0,
+        "none": 1.0
+      }
+    }
+  }
+]

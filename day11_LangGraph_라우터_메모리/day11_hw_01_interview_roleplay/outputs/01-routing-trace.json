@@ -1,0 +1,71 @@
+[
+  {
+    "input": "압박 면접으로 할래",
+    "intent": {
+      "choice": "select",
+      "probabilities": {
+        "select": 0.82,
+        "answer": 0.18,
+        "result": 0.0,
+        "other": 0.0
+      }
+    },
+    "interviewer": "pressure",
+    "nodes": [
+      "classify",
+      "select_interviewer",
+      "ask_question"
+    ]
+  },
+  {
+    "input": "잘 모르겠습니다",
+    "intent": {
+      "choice": "answer",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 1.0,
+        "result": 0.0,
+        "other": 0.0
+      }
+    },
+    "nodes": [
+      "classify",
+      "grade"
+    ],
+    "interviewer": "pressure"
+  },
+  {
+    "input": "결과 보여 줘",
+    "intent": {
+      "choice": "result",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 0.18,
+        "result": 0.81,
+        "other": 0.01
+      }
+    },
+    "nodes": [
+      "classify",
+      "report"
+    ],
+    "interviewer": "pressure"
+  },
+  {
+    "input": "오늘 날씨 어때",
+    "intent": {
+      "choice": "other",
+      "probabilities": {
+        "select": 0.0,
+        "answer": 0.01,
+        "result": 0.0,
+        "other": 0.99
+      }
+    },
+    "nodes": [
+      "classify",
+      "guide"
+    ],
+    "interviewer": "pressure"
+  }
+]
