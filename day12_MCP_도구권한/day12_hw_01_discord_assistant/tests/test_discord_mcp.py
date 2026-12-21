@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE.parent / "utils"))
 from env_tools import find_env
 
-GUILD_NAME = "day12hw 디스코드 연습"
+GUILD_NAME = "SESAC_AI agent"
 
 
 def discord_text(result):
@@ -38,7 +38,7 @@ def find_guild_id(token):
         response.raise_for_status()
     except requests.RequestException:
         raise RuntimeError("Discord 서버 목록을 조회하지 못했습니다. 봇 토큰을 확인해 주세요.") from None
-    matches = [guild["id"] for guild in response.json() if guild["name"] == GUILD_NAME]
+    matches = [guild["id"] for guild in response.json() if guild["id"] == "1584442902413709365"]
     if len(matches) != 1:
         raise RuntimeError(f"봇이 참가한 서버에서 '{GUILD_NAME}'을 하나로 확인할 수 없습니다.")
     return matches[0]
@@ -89,15 +89,15 @@ async def main():
             for name, channel_id in channels:
                 print(f"- #{name}: {channel_id}")
 
-            study_ids = [channel_id for name, channel_id in channels if name == "공부"]
+            study_ids = [channel_id for name, channel_id in channels if re.sub(r"^[^\w]+", "", name) in ("study", "공부")]
             if len(study_ids) != 1:
-                raise RuntimeError(f"연습 서버에서 #공부 채널을 하나로 확인할 수 없습니다.\n{channel_list}")
+                raise RuntimeError(f"연습 서버에서 #study 채널을 하나로 확인할 수 없습니다.\n{channel_list}")
             result = await group.call_tool("discord_read_messages", {"channelId": study_ids[0], "count": "10"})
             messages = discord_text(result)
-            print("\n[#공부 최근 메시지]")
+            print("\n[#study 최근 메시지]")
             print(messages)
             if not re.search(r"```[^\s`]", messages):
-                raise RuntimeError("#공부의 메시지 본문을 읽지 못했습니다. Message Content Intent를 확인해 주세요.")
+                raise RuntimeError("#study의 메시지 본문을 읽지 못했습니다. Message Content Intent를 확인해 주세요.")
 
 
 if __name__ == "__main__":

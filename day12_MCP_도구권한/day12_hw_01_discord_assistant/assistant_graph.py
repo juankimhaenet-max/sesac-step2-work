@@ -145,15 +145,19 @@ def build_graph(tools, values, saver):
             guilds.raise_for_status()
             matches = []
             for guild in guilds.json():
-                if guild["name"] != "day12hw 디스코드 연습":
+                if guild["id"] != "1584442902413709365":
                     continue
                 channels = requests.get(f"https://discord.com/api/v10/guilds/{guild['id']}/channels",
                                         headers=headers, timeout=10)
                 channels.raise_for_status()
+                aliases = {"study": "공부", "alerts": "알림", "general": "일반", "news": "뉴스",
+                           "guide": "이용안내", "schedule": "자동화일정", "project": "프로젝트",
+                           "team-chat": "팀채팅", "tasks": "업무관리", "dev-log": "개발로그"}
                 for channel in channels.json():
-                    name = re.escape(channel["name"])
+                    name = re.sub(r"^[^\w]+", "", channel["name"]).lower()
+                    names = "|".join(map(re.escape, (name, aliases.get(name, name))))
                     if channel["type"] == 0 and (channel["id"] in latest or
-                        re.search(rf"(?:^|\s|#){name}\s*채널", latest)):
+                        re.search(rf"(?:^|\s|#)(?:{names})\s*채널", latest, re.I)):
                         matches.append(channel["id"])
             return matches[0] if len(matches) == 1 else ""
         result = await jev.ainvoke({"state": latest,

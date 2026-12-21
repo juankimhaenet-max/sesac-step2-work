@@ -9,3 +9,13 @@ check_*.db*
 # MCP 서버가 표준 오류에 쓰는 기록(디스코드 서버의 로그인 기록 등)
 mcp_server.log
 outputs/discord-mcp-1.0.0.jar
+outputs/bridge*.log
+
+checkpoint.bridge.db*
+checkpoint.feeds.db*
+/.bot-bin/
+
+checkpoint.team.db*
+/.bot-libs/
+outputs/discord-*.png
+.env

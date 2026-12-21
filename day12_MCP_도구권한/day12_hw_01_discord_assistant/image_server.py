@@ -19,7 +19,7 @@ from fastmcp import FastMCP
 # 저장 위치와 Codex 실행 설정
 HERE = Path(__file__).resolve().parent  # 이 실습 폴더
 OUTPUTS = HERE / "outputs"  # 만든 이미지를 저장하는 폴더
-CODEX_MODEL = "gpt-6-luna"  # 이미지 생성 도구를 부를 Codex 모델(GPT-6 Luna)
+CODEX_MODEL = "gpt-6.2-sol"
 CODEX_TIMEOUT = 180  # codex exec 한 번의 최대 실행 시간(초)
 NAME_RULE = re.compile(r"[A-Za-z0-9_-]{1,40}")  # 파일 이름에 쓸 수 있는 글자: 영문, 숫자, -, _ 로 1~40자
 CODEX_REQUEST = """이미지 생성 도구로 이미지를 한 장만 만듭니다.
@@ -27,6 +27,19 @@ CODEX_REQUEST = """이미지 생성 도구로 이미지를 한 장만 만듭니�
 그림 설명: {prompt}"""  # codex exec 에 보내는 요청. {prompt} 자리에 그림 설명이 들어갑니다
 
 mcp = FastMCP("codex-image")  # 서버 이름입니다. 연결하면 클라이언트가 이 이름을 받습니다
+
+
+def codex_launcher():
+    if os.name == "nt":
+        npm = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "npm"
+        package = npm / "node_modules/@openai/codex/node_modules/@openai"
+        binary = next(package.glob("codex-win32-*/vendor/*/bin/codex.exe"), None)
+        if binary:
+            return str(binary)
+        local = HERE / ".bot-bin/codex.exe"
+        if local.is_file():
+            return str(local)
+    return shutil.which("codex")
 
 
 def save_path(filename):
@@ -74,13 +87,14 @@ def generate_image(prompt: str, filename: str) -> str:
     if target is None:
         return f"[오류] 파일 이름 {filename!r} 는 쓸 수 없습니다. 확장자 없이 영문, 숫자, -, _ 로 40자 안에서 짓습니다(예: portfolio-cover)."
     # codex 명령 찾기
-    codex = shutil.which("codex")  # Windows 에서는 codex.cmd 처럼 확장자가 붙은 실제 경로를 찾습니다
+    codex = codex_launcher()  # Windows 에서는 codex.cmd 처럼 확장자가 붙은 실제 경로를 찾습니다
     if codex is None:
         return "[오류] codex 명령을 찾지 못했습니다. 터미널에서 npm install -g @openai/codex 로 Codex CLI 를 설치하고 터미널을 다시 엽니다."
     # codex exec 명령 만들기: 대화 없이 한 번 실행하고 끝나는 옵션들
     command = [codex, "exec",
                "--skip-git-repo-check",  # 실습 폴더가 Git 저장소가 아니어도 실행합니다
                "--ignore-user-config",  # 내 config.toml(연결한 MCP 서버 등)을 읽지 않습니다. 로그인 정보는 그대로 씁니다
+               "-c", 'model_reasoning_effort="medium"',
                "-m", CODEX_MODEL,  # 이미지 생성 도구를 부를 Codex 모델
                "-s", "read-only",  # Codex 는 파일을 쓰지 않습니다. 이미지 복사는 이 서버가 합니다
                "-C", str(HERE),  # Codex 의 작업 폴더

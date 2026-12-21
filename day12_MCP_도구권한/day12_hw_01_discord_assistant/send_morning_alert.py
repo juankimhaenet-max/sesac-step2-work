@@ -4,7 +4,8 @@ import asyncio
 import json
 import shutil
 import sys
-from datetime import date
+from datetime import datetime
+from bot_tasks import KST, active
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -23,6 +24,9 @@ def result_text(result):
 
 
 async def main():
+    if not active():
+        print("자동화 휴식 시간")
+        return
     values = dotenv_values(find_env(HERE))
     channel_id = (values.get("DISCORD_ALERT_CHANNEL_ID") or "").strip()
     token = values.get("DISCORD_TOKEN")
@@ -43,12 +47,14 @@ async def main():
         ), timeout=90),
     })
     async with group:
-        today = date.today()
+        today = datetime.now(KST).date()
         todos = result_text(await group.call_tool("assistant_list_todos", {"date": today.isoformat()}))
         holidays = result_text(await group.call_tool(
             "assistant_find_public_holidays", {"year": today.year, "month": today.month}
         ))
         message = f"{today.isoformat()} 아침 안내\n\n오늘 할 일\n{todos}\n\n이번 달 공휴일\n{holidays}"
+        if not active():
+            return
         sent = result_text(await group.call_tool(
             "discord_send_message", {"channelId": channel_id, "message": message}
         ))
