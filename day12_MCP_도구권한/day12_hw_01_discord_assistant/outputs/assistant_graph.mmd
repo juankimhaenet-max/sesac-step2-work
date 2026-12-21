@@ -1,0 +1,27 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	\bd84\b958(분류)
+	\c77c\c815\b7\d560\20\c77c(일정·할 일)
+	\b514\c2a4\cf54\b4dc(디스코드)
+	\c77c\bc18\20\b300\d654(일반 대화)
+	\d560\20\c77c\20\cd94\cc9c(할 일 추천)
+	\cd94\cc9c\20\bc1c\c1a1(추천 발송)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> \bd84\b958;
+	\bd84\b958 -.-> \b514\c2a4\cf54\b4dc;
+	\bd84\b958 -.-> \c77c\bc18\20\b300\d654;
+	\bd84\b958 -.-> \c77c\c815\b7\d560\20\c77c;
+	\bd84\b958 -. &nbsp;추천·발송&nbsp; .-> \d560\20\c77c\20\cd94\cc9c;
+	\d560\20\c77c\20\cd94\cc9c --> \cd94\cc9c\20\bc1c\c1a1;
+	\b514\c2a4\cf54\b4dc --> __end__;
+	\c77c\bc18\20\b300\d654 --> __end__;
+	\c77c\c815\b7\d560\20\c77c --> __end__;
+	\cd94\cc9c\20\bc1c\c1a1 --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

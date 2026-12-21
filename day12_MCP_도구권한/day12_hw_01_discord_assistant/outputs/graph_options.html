@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비서 그래프 구조 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#182537;font:16px/1.7 "Malgun Gothic",sans-serif}main{max-width:1150px;margin:auto;padding:45px 24px}h1{font-size:34px;margin:0}p{margin:8px 0 20px}nav{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}a{color:#185a9d}nav a{background:white;padding:8px 18px;border-radius:30px;text-decoration:none}section{background:white;padding:28px;margin:24px 0;border:1px solid #dce2e9;border-radius:18px}h2{margin-top:0}h3{font-size:17px} .flow{background:#eef3f8;padding:20px;border-radius:12px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.node{padding:9px 16px;background:white;border:1px solid #b8c9dc;border-radius:9px}.selected{border:2px solid #217469}.selected h2{color:#19665d}.cols{display:grid;grid-template-columns:1fr 1fr;gap:25px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{padding:12px;text-align:left;border-bottom:1px solid #dce2e9}th{background:#eef3f8}small{color:#526475}@media(max-width:650px){.cols{grid-template-columns:1fr}main{padding:25px 15px}section{padding:20px}h1{font-size:27px}}
+</style>
+<main><h1>비서 그래프 구조 비교</h1><p>같은 요청을 세 구조에서 어떻게 처리하는지 비교합니다. README에서 선택한 구조는 2안입니다.</p>
+<nav><a href="#one">1안 · 유형별 처리</a><a href="#two">2안 · 추천과 발송 분리</a><a href="#three">3안 · 읽기와 쓰기 분리</a></nav>
+<section><h2>세 안의 공통 규칙</h2><p>Jev Choice가 요청을 분류하고, 각 노드의 에이전트가 허용된 도구를 사용합니다. 할 일 등록·수정·삭제는 승인 후 실행합니다. 알림 채널 전송은 바로 실행하고 다른 채널 전송은 승인을 기다립니다. 체크포인터가 중단 위치를 저장해 승인이나 거절 뒤 같은 대화를 이어 갑니다.</p><small>화살표는 처리 순서입니다. 유형별 경로는 분류 결과에 따라 하나를 선택합니다.</small></section>
+<section id="one"><h2>1안 · 유형별 에이전트 3개</h2><p>일정·할 일, 디스코드, 일반 대화로 나눕니다.</p>
+<div class="flow"><div class="row"><span class="node">START</span>→<span class="node">분류</span></div><div class="row">↳<span class="node">일정·할 일</span>→ END</div><div class="row">↳<span class="node">디스코드</span>→ END</div><div class="row">↳<span class="node">일반 대화</span>→ END</div></div>
+<p>“오늘 할 일 추천해서 알림 채널에 보내 줘”는 디스코드 노드가 할 일 조회부터 추천과 발송까지 처리합니다.</p>
+<div class="cols"><div><h3>장점</h3><p>노드와 분기가 적습니다. 처음 구현하고 전체 흐름을 이해하기 쉽습니다.</p></div><div><h3>단점</h3><p>디스코드 노드에도 할 일 조회 도구가 필요합니다. 조회·추천·발송 순서를 에이전트가 판단해 중간 결과 검증이 어렵습니다.</p></div></div></section>
+<section id="two" class="selected"><h2>2안 · 추천과 발송을 분리 — 선택한 구조</h2><p>일정·할 일, 디스코드, 추천·발송, 일반 대화로 분류합니다.</p>
+<div class="flow"><div class="row"><span class="node">START</span>→<span class="node">분류</span></div><div class="row">↳<span class="node">일정·할 일</span>→ END</div><div class="row">↳<span class="node">디스코드</span>→ END</div><div class="row">↳<span class="node">할 일 추천</span>→<span class="node">추천 발송</span>→ END</div><div class="row">↳<span class="node">일반 대화</span>→ END</div></div>
+<p>추천 노드가 할 일과 공휴일을 조회해 문장을 만들고, 발송 노드가 대상 채널과 승인 조건을 확인해 보냅니다. 전송 없는 추천은 일정·할 일 노드가 답합니다.</p>
+<div class="cols"><div><h3>장점</h3><p>추천 결과와 전송 조건을 따로 확인할 수 있습니다. 추천 노드에는 조회 도구를, 발송 노드에는 전송 도구를 줄 수 있습니다.</p></div><div><h3>단점</h3><p>추천 문장과 대상 채널 ID를 노드 사이에 전달해야 합니다. 추천만 하는 요청과 전송까지 하는 요청을 구별해야 합니다.</p></div></div></section>
+<section id="three"><h2>3안 · 디스코드 읽기와 쓰기를 분리</h2><p>요약, 반응, 발송을 각각의 노드로 분리합니다.</p>
+<div class="flow"><div class="row"><span class="node">START</span>→<span class="node">분류</span></div><div class="row">↳<span class="node">일정·할 일</span>→ END</div><div class="row">↳<span class="node">채널 요약</span>→<span class="node">읽은 메시지 반응</span>→ END</div><div class="row">↳<span class="node">추천</span>→<span class="node">메시지 발송</span>→ END</div><div class="row">↳<span class="node">메시지 발송</span>→ END</div><div class="row">↳<span class="node">일반 대화</span>→ END</div></div>
+<p>채널 요약 노드가 읽은 메시지 ID를 남기면, 반응 노드가 해당 메시지에 👀를 답니다. 이미 정해진 내용은 메시지 발송 노드로 바로 보냅니다.</p>
+<div class="cols"><div><h3>장점</h3><p>읽기와 쓰기 작업이 구조도에 드러납니다. 요약 결과와 반응 대상을 따로 검증하기 쉽습니다.</p></div><div><h3>단점</h3><p>분기와 상태 필드가 늘어납니다. 여러 메시지 중 일부에만 반응이 성공한 경우의 재시도도 고려해야 합니다.</p></div></div></section>
+<section><h2>한눈에 비교</h2><table><tr><th>비교 기준</th><th>1안</th><th>2안</th><th>3안</th></tr><tr><td>전체 노드 수</td><td>4개</td><td>6개</td><td>7개</td></tr><tr><td>추천과 발송</td><td>같은 노드</td><td>각각의 노드</td><td>각각의 노드</td></tr><tr><td>요약과 반응</td><td>같은 노드</td><td>같은 노드</td><td>각각의 노드</td></tr><tr><td>구현 복잡도</td><td>낮음</td><td>중간</td><td>높음</td></tr></table><p>2안은 과제의 대표 요청을 조회·추천 → 발송으로 나누어, 추천 내용과 승인 조건을 단계별로 확인하기에 적합합니다.</p></section></main></html>

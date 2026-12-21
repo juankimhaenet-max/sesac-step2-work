@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "assistant": {
+      "command": "uv",
+      "args": ["run", "python", "assistant_server.py"]
+    },
+    "image": {
+      "command": "uv",
+      "args": ["run", "python", "image_server.py"]
+    },
+    "discord": {
+      "command": "java",
+      "args": ["-jar", "outputs/discord-mcp-1.0.0.jar", "--logging.file.name=mcp_server.log", "--logging.pattern.console=%nopex"]
+    }
+  }
+}
