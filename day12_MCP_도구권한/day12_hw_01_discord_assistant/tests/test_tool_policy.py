@@ -15,6 +15,7 @@ from tool_policy import build_approval, build_interrupt_on, reaction_allowed, se
 ALERT_ID = "100"
 OTHER_ID = "200"
 ALLOWED = (
+    "assistant_send_file",
     "assistant_search_videos",
     "image_generate_image",
     "assistant_list_todos",
@@ -29,6 +30,7 @@ ALLOWED = (
     "discord_send_message",
 )
 APPROVAL = (
+    "assistant_send_file",
     "image_generate_image",
     "assistant_add_todo",
     "assistant_update_todo",
@@ -91,7 +93,7 @@ def main():
         print(f"- {name}")
     print("\n승인 설정을 적용할 도구")
     for name in interrupts:
-        condition = "알림 채널 외에는 승인" if name == "discord_send_message" else "항상 승인"
+        condition = "알림 채널 외에는 승인" if name in ("discord_send_message", "assistant_send_file") else "항상 승인"
         print(f"- {name} ({condition})")
     print(f"금지·미등록 도구 제외 확인 → {', '.join(excluded)}")
 

@@ -66,6 +66,8 @@ async def connect(todo_db=None, checkpoint_db=None):
         env = {"DISCORD_TOKEN": values["DISCORD_TOKEN"]} if name == "discord" else {}
         if name == "assistant" and values.get("YOUTUBE_API_KEY"):
             env["YOUTUBE_API_KEY"] = values["YOUTUBE_API_KEY"]
+        if name == "assistant":
+            env["DISCORD_TOKEN"] = values["DISCORD_TOKEN"]
         if name == "assistant" and todo_db:
             env["ASSISTANT_TODO_DB_PATH"] = str(todo_db)
         clients[name] = Client(StdioTransport(**setting, cwd=str(HERE), env=env),
@@ -86,7 +88,7 @@ def build_graph(tools, values, saver):
     @wrap_tool_call
     async def track_reads(request, handler):
         call = request.tool_call
-        if call["name"] == "discord_send_message":
+        if call["name"] in ("discord_send_message", "assistant_send_file"):
             target = request.state.get("target_channel_id")
             if target and call["args"].get("channelId") != target:
                 return ToolMessage(content="요청한 대상 채널과 전송 채널이 다릅니다.",
@@ -115,7 +117,7 @@ def build_graph(tools, values, saver):
                           "서버 ID와 채널 ID를 구분한다. 삭제 도구가 없으면 삭제할 수 없다고 답한다.",
             middleware=[track_reads, build_approval(chosen, alert_id)])
 
-    schedule = agent([t.name for t in tools if t.name.startswith("assistant_") and t.name != "assistant_search_videos"],
+    schedule = agent([t.name for t in tools if t.name.startswith("assistant_") and t.name not in ("assistant_search_videos", "assistant_send_file")],
                      "일정과 할 일을 처리한다.")
     discord = agent([t.name for t in tools if t.name.startswith("discord_")],
                     "디스코드 요청을 처리한다. "
@@ -128,8 +130,10 @@ def build_graph(tools, values, saver):
     sender = agent(["discord_send_message"], "앞에서 만든 추천을 요청된 채널에 정확히 한 번 전송한다.")
     research = agent(["assistant_search_videos", "discord_list_channels", "discord_send_message"],
                      "유튜브 영상을 검색하고 제목과 영상 URL을 정리한다. 요청받으면 대상 채널에 공유한다.")
-    image = agent(["image_generate_image"],
-                  "설명에 맞는 이미지를 생성하고 저장 경로를 알려 준다. 파일 이름은 영문 숫자 하이픈으로 짓는다.")
+    image = agent(["image_generate_image", "assistant_send_file"],
+                  "설명에 맞는 이미지를 생성하고 저장 경로를 알려 준다. 파일 이름은 영문 숫자 하이픈으로 짓는다. "
+                  "사용자가 채널 공유를 요청하면 생성 성공 도구 결과의 실제 PNG 경로로 assistant_send_file을 호출해 파일 자체를 첨부한다. "
+                  "대상 채널이 생략된 공유 요청은 알림 채널을 사용한다. 생성 실패 시 경로를 전송하지 않는다.")
 
     async def classify(state):
         import asyncio
@@ -155,7 +159,7 @@ def build_graph(tools, values, saver):
         result = await jev.ainvoke({"state": latest,
                                    "questions": {"유형": CHOICE}})
         kind = result.choices["유형"].choice
-        target = await asyncio.to_thread(resolve_channel) if kind in ("디스코드", "추천·발송", "자료 조사") else ""
+        target = await asyncio.to_thread(resolve_channel) if kind in ("디스코드", "추천·발송", "자료 조사", "이미지 만들기") else ""
         return {"request_type": kind,
                 "recommendation": "", "target_channel_id": target, "read_message_ids": []}
 

@@ -9,6 +9,7 @@ from langgraph.prebuilt.tool_node import ToolCallRequest
 
 Policy = Literal["allow", "approve", "deny"]
 TOOL_POLICIES: dict[str, Policy] = {
+    "assistant_send_file": "allow",
     "assistant_search_videos": "allow",
     "image_generate_image": "approve",
     "assistant_list_todos": "allow",
@@ -58,7 +59,7 @@ def build_interrupt_on(
     for tool in select_tools(tools):
         if TOOL_POLICIES[tool.name] == "approve":
             configs[tool.name] = {"allowed_decisions": ["approve", "reject"]}
-        elif tool.name == "discord_send_message":
+        elif tool.name in ("discord_send_message", "assistant_send_file"):
             configs[tool.name] = {
                 "allowed_decisions": ["approve", "reject"],
                 "when": needs_send_approval,

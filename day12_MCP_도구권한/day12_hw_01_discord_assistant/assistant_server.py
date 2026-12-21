@@ -157,6 +157,38 @@ def search_videos(query: str, count: int = 3) -> str:
         lines.append(f"{item['id']['videoId']} | {snippet['title']} | {snippet['channelTitle']} | {snippet['publishedAt'][:10]}")  # 올린 날은 앞 10자(YYYY-MM-DD)
     return "\n".join(lines)
 
+@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False})
+def send_file(channelId: str, file_path: str, message: str = "") -> str:
+    """과제 outputs 안의 PNG/JPEG/WebP/GIF 이미지(최대 10 MiB)를 Discord에 첨부한다."""
+    import json
+    import mimetypes
+    outputs = Path(__file__).resolve().parent / "outputs"
+    path = Path(file_path)
+    path = (path if path.is_absolute() else outputs / path).resolve()
+    if not path.is_relative_to(outputs.resolve()) or path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        raise ValueError("outputs 안의 이미지 파일만 첨부할 수 있습니다.")
+    if not path.is_file() or not 0 < path.stat().st_size <= 10 * 1024 * 1024:
+        raise ValueError("존재하는 10 MiB 이하 이미지가 필요합니다.")
+    if not channelId.isdigit() or len(message) > 2000:
+        raise ValueError("채널 ID 또는 메시지 길이를 확인해 주세요.")
+    token = os.environ.get("DISCORD_TOKEN")
+    if not token:
+        raise ValueError("DISCORD_TOKEN이 설정되지 않았습니다.")
+    with path.open("rb") as image:
+        response = requests.post(
+            f"https://discord.com/api/v10/channels/{channelId}/messages",
+            headers={"Authorization": f"Bot {token}"},
+            data={"payload_json": json.dumps({"content": message, "allowed_mentions": {"parse": []}})},
+            files={"files[0]": (path.name, image, mimetypes.guess_type(path.name)[0])},
+            timeout=60,
+        )
+    if response.status_code not in (200, 201):
+        raise ValueError(f"이미지 첨부 실패: HTTP {response.status_code}. 첨부 권한과 파일 크기를 확인해 주세요.")
+    sent = response.json()
+    return json.dumps({"message_id": sent["id"], "channel_id": channelId,
+                       "attachments": sent["attachments"]}, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     conn = _connect()
     try:

@@ -12,6 +12,7 @@ from fastmcp.client.transports import StdioTransport
 
 SERVER = Path(__file__).resolve().parents[1] / "assistant_server.py"
 EXPECTED_HINTS = {
+    "send_file": False,
     "search_videos": True,
     "add_todo": False,
     "list_todos": True,
