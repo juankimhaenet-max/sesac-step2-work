@@ -154,7 +154,7 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 - 엣지: START → classify. 라우팅 함수는 면접관 선택, 답변, 결과 요청, 그 외 유형을 각각 select_interviewer, grade, report, guide로 보낸다. 이미 정한 면접관을 바꾸려는 요청과 질문이 없거나 완료 후 들어온 답변은 guide로 보낸다.
 - select_interviewer에서 면접관이 정해지면 ask_question으로, 유형이 명시되지 않으면 선택 안내 후 END로 간다. grade에서 완료 라운드가 1~4개이면 ask_question, 5개이면 report로 간다. ask_question, report, guide는 END로 연결한다.
 - 발화 분류를 하나로 모으는 안 A를 골랐다. 결과 요청과 잡담이 채점 경로에 들어가지 않는지 엣지에서 확인하기 쉽다.
-- [구조 비교 HTML](outputs/00-graph-comparison.html) · [최종 선택 구조도](outputs/00-selected-graph.svg)
+- [구조 비교 HTML](outputs/00-graph-comparison.html) · [최종 선택 구조도](outputs/00-selected-graph.svg)메ㅑ
 
 ### 1단계 분류 노드와 면접관 고르기
 
