@@ -55,6 +55,11 @@ async def main():
         message = f"{today.isoformat()} 아침 안내\n\n오늘 할 일\n{todos}\n\n이번 달 공휴일\n{holidays}"
         if not active():
             return
+        previous = result_text(await group.call_tool(
+            "discord_read_messages", {"channelId": channel_id, "count": "30"}
+        ))
+        if f"{today.isoformat()} 아침 안내" in previous or not active():
+            return
         sent = result_text(await group.call_tool(
             "discord_send_message", {"channelId": channel_id, "message": message}
         ))

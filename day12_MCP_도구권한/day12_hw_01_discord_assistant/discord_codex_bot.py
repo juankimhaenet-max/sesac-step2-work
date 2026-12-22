@@ -19,7 +19,7 @@ from dotenv import dotenv_values
 from image_server import CODEX_MODEL, codex_launcher, generate_image, read_events, stop_codex
 from bot_tasks import active, dispatch, execute, interpret, open_db, KST
 from datetime import datetime
-from bot_feeds import NEWS_CHANNEL, entries, subscribe, poll, feed_card
+from bot_feeds import NEWS_CHANNEL, entries, subscribe, poll, news_cards
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "utils"))
@@ -31,12 +31,13 @@ API = "https://discord.com/api/v10"
 
 
 def api(method, route, token, *, automatic=False, **kwargs):
+    timeout = kwargs.pop("timeout",30)
     for attempt in range(5):
         if automatic and not active():
             raise RuntimeError("자동화 휴식 시간")
         response = requests.request(method, API + route,
                                     headers={"Authorization": f"Bot {token}"},
-                                    timeout=30, **kwargs)
+                                    timeout=timeout, **kwargs)
         if response.status_code != 429:
             response.raise_for_status()
             return response.json() if response.content else None
@@ -58,7 +59,7 @@ def ask_codex(text, history):
         "Discord의 프로젝트 도우미다. 한국어로 답한다. 프로젝트 파일은 읽기 전용으로 확인한다. "
         "비밀번호, 토큰, .env 내용은 읽거나 공개하지 않는다. "
         "이미지 생성 요청은 !이미지 설명 명령을 안내한다.\n"
-        + json.dumps(history[-12:], ensure_ascii=False)
+        + json.dumps([{**m, "content": m["content"][:1200]} for m in history[-12:]], ensure_ascii=False)
         + "\n사용자: " + text
     )
     process = subprocess.Popen(
@@ -91,7 +92,7 @@ def handle(token, text, history, source_id="manual"):
                 db.execute("INSERT OR REPLACE INTO automation VALUES ('digest',?)",
                            ("on" if text.endswith("켜기") else "off",))
             enabled = dict(db.execute("SELECT name,value FROM automation")).get("digest", "on")
-        send(token, f"평일 09:15~17:30 직전(KST) · 오전 10시 아침 안내 · 오후 5시 20분 미완료 개인 요약 {enabled} · AI 뉴스 10:30 3건 · 일정 5초 간격\n"
+        send(token, f"공휴일 제외 평일 09:15~17:30 직전(KST) · 오전 10시 아침 안내 · 오후 5시 20분 미완료 개인 요약 {enabled} · AI 뉴스 10:30 3건 · 일정 5초 간격\n"
                     "매일(주말 제외) / 평일 / 매주 반복 알림 가능 · !저녁요약 끄기 / !저녁요약 켜기")
         return history
     explicit_image = text.startswith(("!이미지 ", "/이미지 "))
@@ -122,10 +123,11 @@ def handle(token, text, history, source_id="manual"):
             answer = "구독 대상을 확인해 주세요. GitHub는 소유자/저장소, 유튜브는 UC로 시작하는 채널 ID가 필요해요."
     elif action.get("action") == "news":
         headlines = entries("news", "인공지능 AI")
-        for entry in headlines[:3]:
+        cards = news_cards([("인공지능 AI", e) for e in headlines[:3]])
+        if cards:
             api("POST", f"/channels/{CHANNEL_ID}/messages", token,
-                json=feed_card("news", "인공지능 AI", entry))
-        answer = f"최신 AI 뉴스 {len(headlines[:3])}개를 여기에서만 보여 드려요."
+                json={"embeds":cards, "allowed_mentions":{"parse":[]}})
+        answer = f"최신 AI 뉴스 {len(cards)}개를 여기에서만 보여 드려요." if cards else "새 기사를 찾지 못했어요."
     elif action.get("action") == "server_info":
         guild = api("GET", f"/guilds/{GUILD_ID}", token)
         channels = api("GET", f"/guilds/{GUILD_ID}/channels", token)
@@ -145,7 +147,7 @@ def handle(token, text, history, source_id="manual"):
         except (ValueError, KeyError) as error:
             answer = str(error)
     else:
-        answer = ask_codex(text, history)
+        answer = action.get("reply") or ask_codex(text, history)
     send(token, answer)
     return [*history, {"role": "user", "content": text},
             {"role": "assistant", "content": answer}][-12:]
@@ -163,7 +165,7 @@ def main():
     token = values["DISCORD_TOKEN"]
     owner = api("GET", f"/guilds/{GUILD_ID}", token)["owner_id"]
     import team_buttons
-    threading.Thread(target=team_buttons.run, args=(api, token), daemon=True).start()
+    threading.Thread(target=team_buttons.run, args=(api, token, owner), daemon=True).start()
     threading.Thread(target=bot_team.run, args=(api, token, owner), daemon=True).start()
     def dispatch_reminders():
         while True:

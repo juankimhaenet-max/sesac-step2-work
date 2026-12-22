@@ -1,5 +1,7 @@
 """Discord 자연어 요청의 할 일·알림 저장과 실행."""
 import json
+import re
+from bot_calendar import holidays, workday
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -12,7 +14,7 @@ KST = ZoneInfo("Asia/Seoul")
 
 def active(now=None):
     local = (now or datetime.now(KST)).astimezone(KST)
-    return local.weekday() < 5 and (9, 15) <= (local.hour, local.minute) < (17, 30)
+    return (9, 15) <= (local.hour, local.minute) < (17, 30) and workday(local.date())
 
 
 REPEATS = {"once": "한 번", "daily": "평일", "weekdays": "평일", "weekly": "매주"}
@@ -24,9 +26,16 @@ def next_due(due, repeat, now):
     due = due.astimezone(KST)
     if repeat not in REPEATS:
         raise ValueError("지원하지 않는 반복 주기입니다.")
-    while due <= now or (repeat in ("daily", "weekdays") and due.weekday() >= 5):
-        due += timedelta(days=7 if repeat == "weekly" else 1)
-    return due
+    step = timedelta(days=7 if repeat == "weekly" else 1)
+    while due <= now:
+        due += step
+    for _ in range(31):
+        if holidays(due.date()) is None:
+            raise ValueError("공휴일을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.")
+        if workday(due.date()):
+            return due
+        due += step
+    raise ValueError("다음 운영일을 찾을 수 없어요.")
 
 
 @contextmanager
@@ -96,20 +105,52 @@ def execute(action, channel_id, source_id):
             repeat = action.get("repeat", "once")
             if repeat not in REPEATS:
                 raise ValueError("매일, 평일, 매주 중 반복 주기를 선택해 주세요.")
-            if repeat in ("daily", "weekdays"):
+            if repeat != "once":
                 due = next_due(due, repeat, datetime.now(KST))
             if not active(due):
-                raise ValueError("자동 알림은 평일 09:15~17:30 직전(한국 시간)에만 가능해요. 시간을 다시 지정해 주세요.")
+                raise ValueError("자동 알림은 공휴일을 제외한 평일 09:15~17:30 직전(한국 시간)에만 가능해요. 시간을 다시 지정해 주세요.")
             db.execute("INSERT OR IGNORE INTO reminders(due,task,channel_id,source_id,repeat_kind) VALUES (?,?,?,?,?)",
                        (due.isoformat(), task, channel_id, source_id, repeat))
             return f"[{REPEATS[repeat]}] {due.astimezone(KST):%Y-%m-%d %H:%M:%S} (한국 시간) · {task}"
     raise ValueError("요청을 이해하지 못했어요. 날짜·내용 또는 할 일 번호를 알려 주세요.")
 
 
+
+def quick_action(text):
+    """표현이 명확한 단일 요청만 로컬에서 처리한다."""
+    raw = text.strip().rstrip("?.!").strip()
+    compact = re.sub(r"\s+", "", raw)
+    if re.fullmatch(r"(할일|할일목록|할일리스트)(보여줘|알려줘|조회|확인)?", compact):
+        return {"action":"list"}
+    if re.fullmatch(r"(예약된|예정된|예약)?(일정|알림목록|일정목록)(보여줘|알려줘|조회|확인)?", compact):
+        return {"action":"schedule"}
+    if re.fullmatch(r"(현재)?서버(정보|현황)(보여줘|알려줘|조회)?", compact):
+        return {"action":"server_info"}
+    if re.fullmatch(r"(최신|오늘)?(AI)?뉴스(보여줘|알려줘|조회|보내줘)?", compact,re.I):
+        return {"action":"news"}
+    hit = re.fullmatch(r"(\d+)번할일(완료|삭제)(처리)?(해줘)?",compact)
+    if hit:
+        return {"action":"complete" if hit[2]=="완료" else "delete","todo_id":int(hit[1])}
+    hit = re.fullmatch(r"(\d+)번(일정|알림)취소(해줘)?",compact)
+    if hit:
+        return {"action":"cancel","reminder_id":int(hit[1])}
+    hit = re.fullmatch(r"(오늘|내일)\s*할\s*일에\s+(.+?)\s+추가해\s*줘",raw)
+    if hit and not re.search(r"알려|예약|추가하고|공지|보내",hit[2]):
+        day = datetime.now(KST).date()+timedelta(days=int(hit[1]=="내일"))
+        return {"action":"add","date":day.isoformat(),"task":hit[2]}
+    hit = re.fullmatch(r"(\d{1,4})\s*(분|시간)\s*(?:뒤|후)에?\s+(.+?)\s*알려\s*줘",raw)
+    if hit and not re.search(r"공지|매일|매주|평일|채널",hit[3]):
+        due = datetime.now(KST)+timedelta(minutes=int(hit[1])*(60 if hit[2]=="시간" else 1))
+        return {"action":"remind","due":due.isoformat(),"task":hit[3]}
+    return None
+
 def interpret(text, history, ask):
+    local = quick_action(text)
+    if local:
+        return local
     prompt = (
         f"현재 한국 시간은 {datetime.now(KST).isoformat()}이다. 아래 사용자 요청을 분류해 JSON 객체 하나만 출력하라. "
-        '가능한 형식: {"action":"chat"}, {"action":"list"}, '
+        '가능한 형식: {"action":"chat","reply":"사용자에게 바로 전달할 완성된 한국어 답변"}, {"action":"list"}, '
         '{"action":"add","date":"YYYY-MM-DD","task":"내용"}, '
         '{"action":"complete","todo_id":1}, {"action":"delete","todo_id":1}, '
         '{"action":"remind","due":"ISO8601+09:00","task":"알림 내용"}. '
@@ -141,12 +182,25 @@ def dispatch(now, private_channel, post):
             due = datetime.fromisoformat(stamp)
             if due > now:
                 continue
+            if due.date() < now.date() and not workday(due.date()):
+                if holidays(due.date()) is None:
+                    continue
+                following = next_due(due, repeat, now.replace(hour=0,minute=0,second=0,microsecond=0))
+                db.execute("UPDATE reminders SET sent=?,due=? WHERE id=?",
+                           (-2 if following is None else 0, following.isoformat() if following else stamp, number))
+                continue
+            try:
+                following = next_due(due, repeat, now)
+            except ValueError:
+                # 다음 달 달력 장애가 오늘 발송을 막지 않도록 다음 후보만 저장한다.
+                following = due + timedelta(days=7 if repeat=="weekly" else 1)
+                while following <= now:
+                    following += timedelta(days=7 if repeat=="weekly" else 1)
             try:
                 post(channel, f"⏰ 알림: {task}", f"r{number}-{int(due.timestamp())}")
             except Exception as error:
                 print("Reminder retry:", number, type(error).__name__, flush=True)
                 continue
-            following = next_due(due, repeat, now)
             db.execute("UPDATE reminders SET sent=?,due=? WHERE id=? AND sent=0",
                        (int(following is None), following.isoformat() if following else stamp, number))
             db.commit()

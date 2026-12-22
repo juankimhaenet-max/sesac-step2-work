@@ -19,3 +19,7 @@ checkpoint.team.db*
 /.bot-libs/
 outputs/discord-*.png
 .env
+
+checkpoint.calendar.db*
+mcp_server.log.*.gz
+checkpoint.community.db*

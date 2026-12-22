@@ -6,6 +6,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import requests
+from bot_access import team_access
 from bot_tasks import KST, active
 
 WORK = "1584492129252544553"
@@ -131,6 +132,7 @@ BOARD = "1584492679411142678"
 
 
 def dashboard(db):
+    today = datetime.now(KST).date().isoformat()
     total, done, people = db.execute(
         "SELECT COUNT(*),COUNT(done),COUNT(DISTINCT who) FROM tasks"
     ).fetchone()
@@ -138,20 +140,26 @@ def dashboard(db):
     filled = round(done * 16 / total) if total else 0
     bar = "█" * filled + "░" * (16 - filled)
     progress = f"`{bar}`  **{pct}%**" if total else "첫 업무를 등록하면 여기에 진행률이 표시돼요."
+    urgent = db.execute("SELECT COUNT(*) FROM tasks WHERE done IS NULL AND due<=?", (today,)).fetchone()[0]
     rows = db.execute("SELECT id,who,due,title FROM tasks WHERE done IS NULL ORDER BY due,id LIMIT 3")
-    upcoming = "\n".join(f"`{d[5:]}`  {who}  ·  {title[:48]}" for _,who,d,title in rows)
+    upcoming = "\n".join(f"`{'지연' if d < today else '오늘' if d == today else d[5:]}`  {who}  ·  {title[:48]}" for _,who,d,title in rows)
     fields = [{"name":label,"value":f"**{n}**","inline":True}
-              for label,n in [("완료",done),("진행 중",total-done),("담당자",people)]]
+              for label,n in [("완료",done),("진행 중",total-done),("오늘까지 미완료",urgent)]]
     if upcoming:
         fields.append({"name":"다가오는 마감  /  기한순", "value":upcoming})
     return {"content":"","allowed_mentions":{"parse":[]},
             "components":[{"type":1,"components":[
                 {"type":2,"style":1,"label":"업무 추가","custom_id":"team:add"},
                 {"type":2,"style":3,"label":"완료","custom_id":"team:finish:0"},
-                {"type":2,"style":2,"label":"전체 보기","custom_id":"team:all:0"}]}],
+                {"type":2,"style":2,"label":"전체 보기","custom_id":"team:all:0"},
+                {"type":2,"style":2,"label":"내 업무","custom_id":"team:mine:0"}]},
+                {"type":1,"components":[
+                {"type":2,"style":2,"label":"수정","custom_id":"team:edit:0"},
+                {"type":2,"style":2,"label":"재개","custom_id":"team:reopen:0"},
+                {"type":2,"style":4,"label":"삭제","custom_id":"team:delete:0"}]}],
             "embeds":[{"title":"AI Innovator   /   전체 진행률", "description":progress,
                        "color":0x60E4BA if total and done == total else 0xAB93FC,
-                       "fields":fields,"footer":{"text":"전체 보기  ·  완료된 업무까지 확인할 수 있어요"}}]}
+                       "fields":fields,"footer":{"text":"오늘 마감과 지연 업무부터 확인하세요"}}]}
 
 
 def run(api,token,owner):
@@ -167,6 +175,7 @@ def run(api,token,owner):
                 payload.update(nonce=f"{nonce}-{offset//1850}",enforce_nonce=True)
             api("POST",f"/channels/{channel}/messages",token,json=payload,automatic=automatic)
 
+    board_day = datetime.now(KST).date()
     refresh = False
     print("Team worker ready",flush=True)
     while True:
@@ -177,14 +186,18 @@ def run(api,token,owner):
                 reply = None
                 with db:
                     if not m["author"].get("bot") and m.get("content","").startswith("!"):
-                        reply = command(db,m["content"],m["author"]["id"]==owner,datetime.now(KST).date().isoformat())
+                        uid = m["author"]["id"]
+                        if team_access(api,token,uid,owner):
+                            reply = command(db,m["content"],uid==owner,datetime.now(KST).date().isoformat())
                     put(db,"cursor",m["id"])
                 if reply:
                     refresh = refresh or m["content"].startswith("!업무")
                     post(WORK,reply,m["id"],False)
-            if refresh:
+            now = datetime.now(KST)
+            if refresh or (board_day != now.date() and active(now)):
+                api("PATCH",f"/channels/{WORK}/messages/{BOARD}",token,json=dashboard(db),automatic=not refresh)
+                board_day = now.date()
                 refresh = False
-                api("PATCH",f"/channels/{WORK}/messages/{BOARD}",token,json=dashboard(db))
             automate(db,datetime.now(KST),post)
         except Exception as error:
             print("Team retry:",type(error).__name__,flush=True)
