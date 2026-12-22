@@ -1,15 +1,21 @@
 """여행 요청을 필요한 스페셜리스트에게 맡기는 수퍼바이저."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from langchain.agents import create_agent
 from langchain.tools import tool
-from langchain_upstage import ChatUpstage
 
-from specialists import create_specialists
+from specialists import LODGING_RULE, create_solar_model, create_specialists, tool_evidence
 
 
 KST = timezone(timedelta(hours=9))
+DAY_NAMES = {"첫째": 1, "둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
+TIME_EDIT = re.compile(r"(첫째|둘째|셋째|넷째|다섯째|\d+일차)\s*(?:날\s*)?(오전|오후|저녁)")
+UI_ITINERARY_FORMAT = (
+    "각 날짜의 제목은 '### 1일차 (날짜)'처럼 쓰고 날짜별 일정은 표 대신 "
+    "'- **오전:** 내용', '- **오후:** 내용', '- **저녁:** 내용' 형식으로 각각 정확히 한 줄에 적는다."
+)
 
 SUPERVISOR_PROMPT = """너는 여행 계획 수퍼바이저다. 필요한 스페셜리스트 도구만 한 번에 하나씩 호출한다.
 날씨만 물으면 ask_weather만 호출하고 받은 날씨를 그대로 답한다. 환율이나 여행지만 물으면 해당 도구만 호출한다.
@@ -35,20 +41,57 @@ def date_reference(today):
     )
 
 
-def run_supervisor(request, *, today=None):
+def itinerary_slot(itinerary, day, period):
+    """일정표에서 지정한 날짜와 시간대의 본문 범위를 찾는다."""
+    heading = re.search(rf"^### {day}일차\b[^\n]*\n", itinerary, flags=re.MULTILINE)
+    if heading is None:
+        return None
+    start = heading.end()
+    rest = itinerary[start:]
+    next_heading = re.search(r"^#{1,3} ", rest, flags=re.MULTILINE)
+    if next_heading:
+        rest = rest[:next_heading.start()]
+    slot = re.search(rf"^- \*\*{period}:\*\* (.+)$", rest, flags=re.MULTILINE)
+    return (start + slot.start(1), start + slot.end(1)) if slot else None
+
+
+def run_supervisor(request, *, today=None, config=None, checkpointer=None, previous_itinerary=""):
     """요청 하나를 처리하고 실제로 전달한 입력과 받은 답변을 반환한다."""
     original_request = request
     today = today or datetime.now(KST).date()
+    edit = (
+        TIME_EDIT.search(request)
+        if checkpointer is not None and re.search(r"바꿔|바꾸|변경|수정|고쳐|교체|조정", request)
+        else None
+    )
+    edit_slot = None
+    if edit:
+        if not previous_itinerary:
+            return {"request": request, "calls": [], "tools": [], "itinerary": None,
+                    "answer": "먼저 도시, 여행 날짜, 예산을 알려 주시면 수정할 일정표를 만들 수 있어요."}
+        day_name, period = edit.groups()
+        day = DAY_NAMES[day_name] if day_name in DAY_NAMES else int(day_name.removesuffix("일차"))
+        edit_slot = itinerary_slot(previous_itinerary, day, period)
+        if edit_slot is None:
+            return {"request": request, "calls": [], "tools": [], "itinerary": None,
+                    "answer": f"기존 일정에서 {day}일차 {period}을 찾지 못했어요. 수정할 날짜와 시간대를 확인해 주세요."}
     specialists = create_specialists()
     calls = []
+    itinerary = None
+
+    def agent_config(role):
+        settings = config or {}
+        return {**settings, "metadata": {**settings.get("metadata", {}), "comparison_role": role}}
 
     def ask(name, specialist, args, prompt):
         record = {"tool": name, "args": args, "input": prompt}
         calls.append(record)
         messages = specialists[specialist].invoke(
-            {"messages": [{"role": "user", "content": prompt}]}
+            {"messages": [{"role": "user", "content": prompt}]},
+            config=agent_config(specialist),
         )["messages"]
         record["answer"] = messages[-1].text
+        record["tools"] = tool_evidence(messages)
         return record["answer"]
 
     @tool
@@ -65,9 +108,7 @@ def run_supervisor(request, *, today=None):
         """금액·통화·숙박 일수와 지출 조건을 받아 환산 금액과 예산을 계산한다."""
         prompt = (
             f"원래 사용자 요청: {original_request}\n맡긴 일: {request}\n"
-            "전체 여행 예산과 숙박비를 구분해 줘. 일정 요청에서 사용자가 숙박 배정액을 "
-            "정하지 않았다면 환산한 전체 여행 예산의 절반을 임시 숙박 배정액으로 계산하고, "
-            "이를 숙박 일수로 나눠 1박 한도를 알려 줘. 임시 배정임을 답변에 표시해 줘."
+            f"전체 여행 예산과 숙박비를 구분한다. {LODGING_RULE}"
         )
         return ask("ask_budget", "budget", {"request": request}, prompt)
 
@@ -87,7 +128,24 @@ def run_supervisor(request, *, today=None):
     @tool(return_direct=True)
     def ask_itinerary() -> str:
         """날씨·예산·여행지 답변을 모두 받은 뒤 그 원문으로 최종 일정표를 쓴다."""
+        nonlocal itinerary
         answers = {call["tool"]: call["answer"] for call in calls if "answer" in call}
+        if edit_slot is not None:
+            start, end = edit_slot
+            place_answer = answers.get("ask_places", "")
+            prompt = (
+                f"요청: {request}\n수정할 항목: {day}일차 {period}\n"
+                f"기존 일정표:\n{previous_itinerary}\n\n추가 여행지 근거:\n{place_answer}\n"
+                "해당 시간대에 들어갈 본문 한 줄만 답한다. 시간대 제목, 목록 기호, 설명은 붙이지 않는다. "
+                "사용자가 요구한 활동을 해당 시간대의 주 일정으로 삼는다. "
+                "기존 일정이나 추가 근거에 있는 장소를 활용하고 새로운 가격은 만들지 않는다."
+            )
+            replacement = ask("ask_itinerary", "itinerary", {}, prompt).strip()
+            replacement = re.sub(rf"^(?:[-*]\s+)?\*{{0,2}}{period}\s*:\*{{0,2}}\s*", "", replacement)
+            if not replacement or "\n" in replacement:
+                return "해당 시간대만 수정할 수 있는 문장을 받지 못했어요. 기존 일정은 유지했어요."
+            itinerary = previous_itinerary[:start] + replacement + previous_itinerary[end:]
+            return itinerary
         sources = {
             "ask_weather": "날씨", "ask_budget": "환율과 예산", "ask_places": "여행지",
         }
@@ -96,17 +154,28 @@ def run_supervisor(request, *, today=None):
             for name, label in sources.items()
         ]
         prompt = "\n\n".join([f"원래 요청\n{request}", *sections])
-        return ask("ask_itinerary", "itinerary", {}, prompt)
+        if checkpointer is not None:
+            prompt += f"\n\n{UI_ITINERARY_FORMAT}"
+        itinerary = ask("ask_itinerary", "itinerary", {}, prompt)
+        return itinerary
 
-    model = ChatUpstage(
-        model="solar-mini-4-5", base_url="https://api.upstage.ai/v1", temperature=0,
-    )
+    prompt = f"{SUPERVISOR_PROMPT}\n\n{date_reference(today)}"
+    if edit_slot is not None:
+        prompt += (
+            "\n이번 요청은 기존 일정의 한 시간대만 고치는 요청이다. 이전 날씨와 예산을 유지한다. "
+            "기존 일정의 장소로 수정할 수 있으면 ask_itinerary만 호출한다. "
+            "새 후보가 꼭 필요하면 ask_places를 먼저 호출하고 ask_itinerary로 마무리한다."
+        )
     supervisor = create_agent(
-        model, [ask_weather, ask_budget, ask_places, ask_itinerary],
-        system_prompt=f"{SUPERVISOR_PROMPT}\n\n{date_reference(today)}",
-        name="supervisor",
+        create_solar_model(), [ask_weather, ask_budget, ask_places, ask_itinerary],
+        system_prompt=prompt, name="supervisor", checkpointer=checkpointer,
     )
     messages = supervisor.invoke(
-        {"messages": [{"role": "user", "content": request}]}
+        {"messages": [{"role": "user", "content": request}]},
+        config=agent_config("supervisor"),
     )["messages"]
-    return {"request": request, "calls": calls, "answer": messages[-1].text}
+    return {
+        "request": request, "calls": calls, "answer": messages[-1].text,
+        "tools": [tool for call in calls for tool in call.get("tools", [])],
+        "itinerary": itinerary,
+    }
